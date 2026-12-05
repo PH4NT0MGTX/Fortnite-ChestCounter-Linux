@@ -119,11 +119,13 @@ if (previewPath == null && !AcquireInstance(instance, afterUpdate ? TimeSpan.Fro
     var alreadyOpen = L.T("Le compteur de coffres est déjà ouvert : regarde dans la barre des tâches.",
         "The chest counter is already open: look in the taskbar.",
         "El contador de cofres ya está abierto: búscalo en la barra de tareas.");
+#if !LINUX
     if (gui && OperatingSystem.IsWindows())
     {
         System.Windows.Forms.MessageBox.Show(alreadyOpen, "Chest Counter", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Information);
     }
     else
+#endif
     {
         Console.WriteLine(alreadyOpen);
     }
@@ -150,7 +152,9 @@ config.ApplyTimeSettings();
 var appName = L.T("Compteur de coffres Fortnite", "Fortnite Chest Counter", "Contador de cofres de Fortnite");
 
 if (demosArg != null) config.DemosFolder = demosArg;
-var defaultDemos = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FortniteGame", "Saved", "Demos");
+var defaultDemos = OperatingSystem.IsWindows()
+    ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FortniteGame", "Saved", "Demos")
+    : LinuxPaths.DefaultDemosFolder();
 if (string.IsNullOrWhiteSpace(config.DemosFolder))
 {
     config.DemosFolder = defaultDemos;
@@ -760,11 +764,11 @@ void WatchReplays()
 // most likely off in Fortnite (the setting cannot be read from outside the game). Said once per session.
 void CheckReplaysRecorded()
 {
-    if (replaysHintShown || !OperatingSystem.IsWindows())
+    if (replaysHintShown)
     {
         return;
     }
-    if (!FortniteWatch.IsFortniteRunning())
+    if (!GameProcess.IsRunning())
     {
         return;
     }
@@ -790,7 +794,7 @@ void CheckReplaysRecorded()
 void CheckAutoClose()
 {
     var now = DateTime.UtcNow;
-    if (FortniteWatch.IsFortniteRunning())
+    if (GameProcess.IsRunning())
     {
         fortniteClosedSince = null;
         autoCloseAt = null; // Fortnite started again

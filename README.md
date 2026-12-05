@@ -53,6 +53,16 @@ Because Fortnite only writes the replay's decryption key when the match ends, ch
 > [!TIP]
 > Fortnite only keeps a limited number of unsaved replays and deletes the oldest ones, and a match played while the counter is closed is not counted. Turn on **Settings → Open with Fortnite** so you never have to think about it.
 
+## Linux
+
+Fortnite on Linux (the Windows game through Proton, installed by the Epic Games Launcher) is supported by a separate build.
+
+1. Install the .NET 10 SDK (CachyOS / Arch: `sudo pacman -S dotnet-sdk`).
+2. Run `./build-linux.sh`. It produces `dist-linux/chestcounter`.
+3. Run `dist-linux/chestcounter`. The window opens as an app window of Chromium / Chrome / Brave if one is installed, else in your default browser. Closing the browser window does not stop the counter; quit it from the page.
+
+The replays are found in the launcher's Proton prefix (`~/.local/share/com.epicgames.eglv2/compat/compatdata/Fortnite/pfx/drive_c/users/steamuser/AppData/Local/FortniteGame/Saved/Demos`); another folder can be set in **Settings** or with `--demos`. Data is kept in `~/.config/ChestCounter`. Not available on Linux: the in-game overlay (the OBS page works), *Open with Fortnite*, the tray icon and automatic updates (rebuild to update).
+
 ## The window
 
 Five tabs: **Home**, **Report**, **Overlay**, **Settings** and **Help**. At the top, your account and what the counter is doing (*Waiting for a match*, *Match in progress*, *Counting the chests…*).

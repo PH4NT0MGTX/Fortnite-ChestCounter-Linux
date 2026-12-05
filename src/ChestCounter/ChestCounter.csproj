@@ -22,9 +22,27 @@
     <!-- The chest of the report, as the icon of the exe, its console window and the tray. -->
     <ApplicationIcon>Assets\ChestCounter.ico</ApplicationIcon>
   </PropertyGroup>
+  <!-- Linux build (Fortnite through Proton): no WinForms / WebView2, the window is the page in a browser.
+       Chosen by a linux-* runtime (dotnet publish -r linux-x64) or by building on Linux. -->
+  <PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('linux')) or (!$(RuntimeIdentifier.StartsWith('win')) and !$([MSBuild]::IsOSPlatform('Windows')))">
+    <LinuxBuild>true</LinuxBuild>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(LinuxBuild)' == 'true'">
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <UseWindowsForms>false</UseWindowsForms>
+    <AssemblyName>chestcounter</AssemblyName>
+    <DefineConstants>$(DefineConstants);LINUX</DefineConstants>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\lib\FortniteReplayReader\FortniteReplayReader.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(LinuxBuild)' != 'true'">
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
+    <Compile Remove="LinuxStubs.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(LinuxBuild)' == 'true'">
+    <Compile Remove="GuiWindow.cs" />
   </ItemGroup>
   <ItemGroup>
     <!-- Report headings font (SIL Open Font License, see Assets/PirataOne-OFL.txt), embedded in the page: no download. -->

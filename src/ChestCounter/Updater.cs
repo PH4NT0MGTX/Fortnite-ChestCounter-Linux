@@ -103,6 +103,10 @@ public static class Updater
     /// </summary>
     public static async Task<(UpdateInfo? Update, bool Reached)> CheckDetailedAsync()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            return (null, true); // the releases are Windows exes: the Linux build is updated by rebuilding it
+        }
         try
         {
             using var http = NewClient(TimeSpan.FromSeconds(10));

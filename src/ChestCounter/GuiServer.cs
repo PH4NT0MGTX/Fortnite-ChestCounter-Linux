@@ -80,6 +80,21 @@ public sealed class GuiServer
     {
         if (!OperatingSystem.IsWindows())
         {
+            // Linux: a Chromium-based browser in the PATH opens the page as an app window, like Edge on Windows.
+            var names = exe == "msedge.exe"
+                ? new[] { "microsoft-edge", "microsoft-edge-stable" }
+                : new[] { "chromium", "chromium-browser", "google-chrome", "google-chrome-stable", "brave", "brave-browser", "vivaldi" };
+            foreach (var dir in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(':', StringSplitOptions.RemoveEmptyEntries))
+            {
+                foreach (var name in names)
+                {
+                    var p = Path.Combine(dir, name);
+                    if (File.Exists(p))
+                    {
+                        return p;
+                    }
+                }
+            }
             return null;
         }
         foreach (var root in new[] { Registry.CurrentUser, Registry.LocalMachine })
