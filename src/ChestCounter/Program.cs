@@ -933,6 +933,7 @@ object BuildGuiState()
         whatsNew = showWhatsNew && u == null && OperatingSystem.IsWindows() ? ReleaseNotes.WhatsNew(ReleaseNotes.Embedded, L.Code) : null,
         updatesOn = config.UpdateMode != "off" && OperatingSystem.IsWindows(), // Linux: no releases to update from
         canUpdate = OperatingSystem.IsWindows(),
+        canOverlay = OperatingSystem.IsWindows(), // the in-game overlay is a Windows window
         activity = log.Last(60).Select(line => line.Select(s => new { t = s.Text, c = ColorClass(s.Fg) })).ToList(),
         overlay = new
         {
