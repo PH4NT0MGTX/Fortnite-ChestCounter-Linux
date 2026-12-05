@@ -922,7 +922,7 @@ object BuildGuiState()
         }).ToList(),
         session = L.N(session.Sum(m => m.ChestsOpened)),
         sessionMatches = L.N(session.Count),
-        last = last == null ? null : new { chests = L.N(last.ChestsOpened), when = L.DateTimeShort(L.Shown(last.MatchStartUtc ?? last.AnalyzedAtUtc)), mode = Pretty.Playlist(last.Playlist) },
+        last = last == null ? null : new { chests = L.N(last.ChestsOpened), when = L.DateTimeShort(L.Shown(last.MatchStartUtc ?? last.AnalyzedAtUtc)), mode = Pretty.Playlist(last.Playlist), length = MatchLength(last.DurationSeconds) },
         squad = config.ShowSquadTotal && view.TeamChests > 0 ? new { total = L.N(view.SquadChests), team = L.N(view.TeamChests) } : null,
         treasures = L.N(matches.Sum(m => m.TreasureFinds.Count)),
         matches = L.N(matches.Count),
@@ -930,8 +930,9 @@ object BuildGuiState()
         progress = progress == null ? null : new { done = progress.Done, total = progress.Total },
         update = u == null ? null : new { version = u.Version.ToString(3), notes = u.WhatsNew, url = u.PageUrl },
         // First launch after an update: what this version brings (the notes are built into the exe).
-        whatsNew = showWhatsNew && u == null ? ReleaseNotes.WhatsNew(ReleaseNotes.Embedded, L.Code) : null,
-        updatesOn = config.UpdateMode != "off",
+        whatsNew = showWhatsNew && u == null && OperatingSystem.IsWindows() ? ReleaseNotes.WhatsNew(ReleaseNotes.Embedded, L.Code) : null,
+        updatesOn = config.UpdateMode != "off" && OperatingSystem.IsWindows(), // Linux: no releases to update from
+        canUpdate = OperatingSystem.IsWindows(),
         activity = log.Last(60).Select(line => line.Select(s => new { t = s.Text, c = ColorClass(s.Fg) })).ToList(),
         overlay = new
         {
@@ -1198,4 +1199,18 @@ static void Open(string path)
     {
         Console.WriteLine(L.T($"Ouvre ce fichier dans ton navigateur : {path}", $"Open this file in your browser: {path}", $"Abre este archivo en tu navegador: {path}"));
     }
+}
+
+// Length of a match as shown under the last match's chests: "15 min 17 s" (the replay's length: up to your elimination
+// when you leave right away). Null when the replay does not say.
+static string? MatchLength(int? seconds)
+{
+    if (seconds is not int s || s <= 0)
+    {
+        return null;
+    }
+    var h = s / 3600;
+    var m = s % 3600 / 60;
+    var sec = s % 60;
+    return h > 0 ? $"{h} h {m:00} min" : $"{m} min {sec:00} s";
 }
