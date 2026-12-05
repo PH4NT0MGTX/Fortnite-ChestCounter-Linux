@@ -32,6 +32,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <UseWindowsForms>false</UseWindowsForms>
     <AssemblyName>chestcounter</AssemblyName>
+    <!-- The Linux build has its own version (its releases are tagged linux-vX.Y.Z); the Windows one follows upstream. -->
+    <Version>1.0.1</Version>
     <DefineConstants>$(DefineConstants);LINUX</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
